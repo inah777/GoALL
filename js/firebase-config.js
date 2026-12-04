@@ -14,12 +14,13 @@
    ========================================================== */
 
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyA5yAafr9RNA61ANkYBOBksUcY1_8l53MA",
+  authDomain: "goall-2b7fe.firebaseapp.com",
+  projectId: "goall-2b7fe",
+  storageBucket: "goall-2b7fe.firebasestorage.app",
+  messagingSenderId: "277368427617",
+  appId: "1:277368427617:web:fefb9574089b0817998620",
+  measurementId: "G-BL5QSN5HWJ"
 };
 
 /* Small wrapper so the rest of the app never talks to Firebase directly.
