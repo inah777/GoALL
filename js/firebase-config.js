@@ -39,10 +39,25 @@ window.GoALLCloud = (function () {
     const db = firebase.firestore();
 
     // Anonymous sign-in gives each device a uid we can store data under.
-    const uidReady = auth.signInAnonymously().then(cred => cred.user.uid);
+    // Errors are caught here so the app keeps working offline.
+    const uidReady = auth.signInAnonymously()
+      .then(cred => {
+        api.status = 'Synced with GoALL cloud.';
+        return cred.user.uid;
+      })
+      .catch(err => {
+        api.ready = false;
+        api.status = 'Cloud sync unavailable (' + (err.code || err.message) + '). Data saved on this device.';
+        console.warn('[GoALL] Firebase sign-in failed:', err.code, err.message);
+        if (err.code === 'auth/admin-restricted-operation') {
+          console.warn('[GoALL] Fix: Firebase console → Authentication → Sign-in method → enable Anonymous.');
+        }
+        throw err;
+      });
+    uidReady.catch(() => {}); // prevent "Uncaught (in promise)"
 
     api.ready = true;
-    api.status = 'Synced with GoALL cloud.';
+    api.status = 'Connecting to GoALL cloud…';
 
     api.saveUser = async function (user) {
       const uid = await uidReady;
