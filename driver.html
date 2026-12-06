@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14532d">
+  <title>GoALL Driver</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/ops.css">
+</head>
+<body class="driver">
+<script src="js/icons.js"></script>
+<main class="wrap">
+  <header class="ops-head">
+    <h1><svg><use href="#i-bus"/></svg> GoALL Driver</h1>
+    <button id="signOut" class="btn ghost small" hidden>Sign out</button>
+  </header>
+
+  <!-- Login -->
+  <section id="loginBox" class="card" hidden>
+    <h2>Driver sign in</h2>
+    <form id="loginForm" class="stack">
+      <label>Email <input id="email" type="email" autocomplete="username" required></label>
+      <label>Password <input id="pass" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn">Sign in</button>
+    </form>
+  </section>
+
+  <section id="notDriver" class="card" hidden>
+    <h2>Not a driver account yet</h2>
+    <p>Ask a GoALL admin to add you as a driver. Give them this ID:</p>
+    <p><code id="myUid"></code></p>
+  </section>
+
+  <!-- Trip setup -->
+  <section id="setupBox" class="card" hidden>
+    <h2>Start a trip</h2>
+    <div class="stack">
+      <label>Line <select id="routeSel"></select></label>
+      <label>Direction <select id="dirSel"></select></label>
+      <label>Vehicle number <input id="vehNo" placeholder="e.g. 1234 ZR 21" autocomplete="off"></label>
+      <button class="btn big" id="startBtn"><svg><use href="#i-gps"/></svg> Start sending GPS</button>
+      <p class="muted small-txt">Keep this page open with the screen on. GPS is sent about every 10 seconds while the trip is running.</p>
+    </div>
+  </section>
+
+  <!-- Running trip -->
+  <section id="runBox" hidden>
+    <div class="card status-card">
+      <p class="muted" id="runLine"></p>
+      <p class="big-txt">Next stop: <strong id="runNext">—</strong></p>
+      <p id="runInfo" class="muted"></p>
+      <p id="runSent" class="ok-txt" aria-live="polite"></p>
+    </div>
+    <div class="grid2">
+      <button class="btn warn" data-delay="5">Delay +5 min</button>
+      <button class="btn warn" data-delay="10">Delay +10 min</button>
+      <button class="btn warn" data-delay="20">Delay +20 min</button>
+      <button class="btn ghost" data-delay="0">On time</button>
+    </div>
+    <button class="btn danger big" id="cancelTrip">Cancel this trip (notify passengers)</button>
+    <details class="card">
+      <summary>Record exact stop position</summary>
+      <p class="muted small-txt">Standing at a stop? Save its real GPS position so the map gets more accurate.</p>
+      <label>Stop <select id="stopSel"></select></label>
+      <button class="btn ghost" id="recordStop">Save my position for this stop</button>
+    </details>
+    <button class="btn ghost big" id="endTrip">End trip</button>
+  </section>
+  <p class="muted small-txt center" id="foot"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/network.js"></script>
+<script src="js/driver.js"></script>
+</body>
+</html>

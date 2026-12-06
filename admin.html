@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e1633">
+  <title>GoALL Admin</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/ops.css">
+</head>
+<body class="admin">
+<script src="js/icons.js"></script>
+<main class="wrap wide">
+  <header class="ops-head">
+    <h1><svg><use href="#i-gear"/></svg> GoALL Admin</h1>
+    <button id="signOut" class="btn ghost small" hidden>Sign out</button>
+  </header>
+
+  <section id="loginBox" class="card" hidden>
+    <h2>Admin sign in</h2>
+    <form id="loginForm" class="stack">
+      <label>Email <input id="email" type="email" autocomplete="username" required></label>
+      <label>Password <input id="pass" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn">Sign in</button>
+    </form>
+  </section>
+
+  <section id="notAdmin" class="card" hidden>
+    <h2>This account is not an admin</h2>
+    <p>In the Firebase console, open Firestore → create collection <code>admins</code> → add a document whose ID is:</p>
+    <p><code id="myUid"></code></p>
+    <p>Then reload this page.</p>
+  </section>
+
+  <section id="panel" hidden>
+    <nav class="tabbar" role="tablist">
+      <button role="tab" data-tab="alerts" aria-selected="true">Alerts</button>
+      <button role="tab" data-tab="reports" aria-selected="false">Reports <span class="count" id="repCount"></span></button>
+      <button role="tab" data-tab="vehicles" aria-selected="false">Vehicles</button>
+      <button role="tab" data-tab="stops" aria-selected="false">Stops</button>
+      <button role="tab" data-tab="network" aria-selected="false">Network</button>
+      <button role="tab" data-tab="people" aria-selected="false">Drivers</button>
+      <button role="tab" data-tab="feedback" aria-selected="false">Feedback</button>
+    </nav>
+
+    <!-- ALERTS -->
+    <div class="tab" id="tab-alerts">
+      <div class="card">
+        <h2>Post an alert</h2>
+        <form id="alertForm" class="grid-form">
+          <label>Type
+            <select id="aType">
+              <option value="delay">Delay</option><option value="cancellation">Cancellation</option>
+              <option value="diversion">Diversion</option><option value="roadworks">Roadworks</option>
+              <option value="accessibility">Accessibility (lift, ramp…)</option>
+              <option value="weather">Weather</option><option value="cyclone">Cyclone warning</option>
+            </select></label>
+          <label>Delay (min) <input id="aDelay" type="number" min="0" max="180" value="0"></label>
+          <label class="span2">Title <input id="aTitle" required maxlength="120" placeholder="e.g. Metro Line 1: 15 min delay at Rose Hill"></label>
+          <label class="span2">Details <textarea id="aBody" rows="2" maxlength="500"></textarea></label>
+          <label class="span2">Lines affected <select id="aRoutes" multiple size="6"></select></label>
+          <label>Stops (optional) <select id="aStops" multiple size="4"></select></label>
+          <label id="cycWrap" hidden>Cyclone class
+            <select id="aCyc"><option value="1">Class I</option><option value="2">Class II</option><option value="3">Class III</option><option value="4">Class IV</option></select></label>
+          <label>Expires after (hours) <input id="aExp" type="number" min="1" max="168" value="3"></label>
+          <button class="btn span2">Publish alert</button>
+        </form>
+        <p class="muted small-txt">Cyclone and weather alerts reach every user. Copy official wording from Mauritius Meteorological Services.</p>
+      </div>
+      <div class="card"><h2>Active alerts</h2><div id="alertList" class="list"></div></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="tab" id="tab-reports" hidden>
+      <div class="card"><h2>Passenger &amp; driver reports</h2>
+        <label class="inline"><input type="checkbox" id="showClosed"> Show resolved</label>
+        <div id="reportList" class="list"></div></div>
+    </div>
+
+    <!-- VEHICLES -->
+    <div class="tab" id="tab-vehicles" hidden>
+      <div class="card"><h2>Live vehicles (last 10 min)</h2><div id="vehList" class="list"></div></div>
+    </div>
+
+    <!-- STOPS -->
+    <div class="tab" id="tab-stops" hidden>
+      <div class="card">
+        <h2>Stop details &amp; accessibility</h2>
+        <label>Stop <select id="stopEdit"></select></label>
+        <form id="stopForm" class="grid-form"></form>
+      </div>
+    </div>
+
+    <!-- NETWORK -->
+    <div class="tab" id="tab-network" hidden>
+      <div class="card">
+        <h2>Transport network</h2>
+        <p id="netInfo" class="muted"></p>
+        <div class="row">
+          <button class="btn" id="pubBundled">Publish data/network.json to cloud</button>
+          <label class="btn ghost">Upload JSON… <input type="file" id="netFile" accept=".json,application/json" hidden></label>
+          <button class="btn ghost" id="dlNet">Download current</button>
+        </div>
+        <p class="muted small-txt">Format: see README → “Network data format”. To convert an official GTFS feed use <code>tools/gtfs_to_network.py</code>.</p>
+        <p id="netMsg" class="ok-txt" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- DRIVERS -->
+    <div class="tab" id="tab-people" hidden>
+      <div class="card">
+        <h2>Drivers</h2>
+        <p class="muted small-txt">The driver creates an account in the passenger app (email), opens <code>driver.html</code>, and gives you the ID it shows.</p>
+        <form id="driverForm" class="row">
+          <input id="dUid" placeholder="Driver user ID" required>
+          <input id="dName" placeholder="Name / operator" required>
+          <button class="btn">Add driver</button>
+        </form>
+        <div id="driverList" class="list"></div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div class="tab" id="tab-feedback" hidden>
+      <div class="card"><h2>Usability feedback (SUS)</h2><div id="susSummary"></div><div id="susList" class="list"></div></div>
+    </div>
+  </section>
+  <p class="muted small-txt center" id="foot"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/network.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
