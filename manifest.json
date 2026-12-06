@@ -1,0 +1,12 @@
+{
+  "name": "GoALL – Every Journey. Everyone.",
+  "short_name": "GoALL",
+  "description": "Inclusive public transport app for Mauritius.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1B4D",
+  "theme_color": "#0B1B4D",
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
