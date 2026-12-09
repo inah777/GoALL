@@ -346,6 +346,7 @@ const STRINGS = {
   tipWind: ['Strong wind: hold on when standing on board.', 'Vent fort : tenez-vous bien à bord.', 'Gro divan: tini bien kan ou dibout dan bis.'],
   tipHot: ['Hot day: carry water and wait in the shade.', 'Forte chaleur : prenez de l’eau, attendez à l’ombre.', 'Fer so: pran dilo ek atann dan lonbraz.'],
   tipNice: ['Good weather for travelling. Have a nice trip!', 'Beau temps pour voyager. Bon trajet !', 'Bon letan pou vwayaze. Bon vwayaz!'],
+  showMyLocation: ['Show my location', 'Afficher ma position', 'Montre kot mo ete'],
   answerRequired: ['Required', 'Obligatoire', 'Obligatwar']
 };
 
