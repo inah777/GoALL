@@ -347,6 +347,7 @@ const STRINGS = {
   tipHot: ['Hot day: carry water and wait in the shade.', 'Forte chaleur : prenez de l’eau, attendez à l’ombre.', 'Fer so: pran dilo ek atann dan lonbraz.'],
   tipNice: ['Good weather for travelling. Have a nice trip!', 'Beau temps pour voyager. Bon trajet !', 'Bon letan pou vwayaze. Bon vwayaz!'],
   showMyLocation: ['Show my location', 'Afficher ma position', 'Montre kot mo ete'],
+  noLocationPick: ['Could not get your location. Allow location for this site (icon left of the address bar), or choose a stop in “From”.', 'Position introuvable. Autorisez la localisation pour ce site (icône à gauche de l’adresse) ou choisissez un arrêt dans « De ».', 'Pa finn gagn ou pozision. Permet lokalizasion pou sa sit la (ikonn agos ladres) ouswa swazir enn aret dan "Depi".'],
   answerRequired: ['Required', 'Obligatoire', 'Obligatwar']
 };
 
