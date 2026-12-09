@@ -6,7 +6,7 @@
    • Push: shows notifications sent by Firebase Cloud Messaging
    Bump VERSION whenever you change files so phones update.
    ========================================================== */
-const VERSION = 'goall-v3.0.1';
+const VERSION = 'goall-v3.0.2';
 const SHELL = [
   './', 'index.html', 'driver.html', 'admin.html', 'manifest.json', 'assets/logo.svg', 'css/style.css',
   'js/icons.js', 'js/firebase-config.js', 'js/i18n.js', 'js/geo.js', 'js/network.js', 'js/planner.js', 'js/dodo.js', 'js/maps.js',
