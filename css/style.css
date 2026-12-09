@@ -755,3 +755,10 @@ html.high-contrast .wx { background: #000 !important; border: 3px solid #FACC15;
 
 .hero > .hero-dodo { position: absolute; right: 78px; top: 70px; width: 70px; height: 70px; z-index: 1; }
 body.voice-on .screen.has-nav { padding-bottom: calc(var(--nav-h) + 100px); }
+
+/* Locate-me button on every map */
+.map-locate { position: absolute; right: 10px; bottom: 30px; z-index: 600; width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #1E3A8A; border: 2px solid #0B1B4D; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.map-locate.on { background: #FACC15; color: #0B1220; }
+.map-locate svg { width: 1.4rem; height: 1.4rem; }
+.mapview .leaflet-container { font-family: inherit; }
+.demo-tag { left: auto; right: 10px; top: 10px; max-width: 60%; }
