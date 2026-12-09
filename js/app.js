@@ -537,7 +537,12 @@
     let origin;
     if (p.from === '__me') {
       try { origin = opts.originPoint || await locate(); }
-      catch (e) { $('#planErr').textContent = t('noLocation'); if (state.current !== 'plan') go('plan'); return t('noLocation'); }
+      catch (e) {
+        $('#planErr').textContent = t('noLocationPick');
+        if (state.current !== 'plan') go('plan');
+        setTimeout(() => $('#fromSel').focus(), 50);
+        return t('noLocation');
+      }
     } else origin = { stop: p.from };
     if (origin.stop && origin.stop === p.to) { $('#planErr').textContent = t('sameStop'); A11y.speak(t('sameStop')); return t('sameStop'); }
     const s = (state.user && state.user.settings) || DEFAULT_SETTINGS;
