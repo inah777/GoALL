@@ -885,6 +885,7 @@
       $('#textJourney').hidden = v !== 'text';
       lastText = '';
       tick();
+      if (v === 'map' && tmap) setTimeout(() => tmap.refresh(), 50);
     }
 
     function resume() {
@@ -1150,6 +1151,8 @@
     if (state.current === 'routes') renders.routes();
   });
   Live.onChange(() => { if (state.current === 'routes') renders.routes(); if (state.current === 'home') updateHomeVehicles(); });
+  window.addEventListener('goall:mypos', e => { state.myPos = { lat: e.detail.lat, lng: e.detail.lng }; });
+  window.addEventListener('goall:mypos-error', () => A11y.toast(t('noLocation'), 'alert'));
   window.addEventListener('online', () => { if (state.current === 'home') renderNetBanner(); });
   window.addEventListener('offline', () => { if (state.current === 'home') renderNetBanner(); });
 
