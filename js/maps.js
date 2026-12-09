@@ -43,6 +43,17 @@ const MapView = (function () {
       el.classList.add('mapview');
       el.setAttribute('role', 'img');
       el.setAttribute('aria-label', this.o.label);
+      this.lastSize = '';
+      // A map built while hidden has size 0 – redraw as soon as it becomes visible / changes size
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+          const size = el.clientWidth + 'x' + el.clientHeight;
+          if (!el.clientWidth || !el.clientHeight || size === this.lastSize) return;
+          this.lastSize = size;
+          this.refresh();
+        }).observe(el);
+      }
+      this._addLocateButton();
     }
 
     draw(layers, fitPts) {
@@ -51,6 +62,67 @@ const MapView = (function () {
       this.mode = online() ? 'leaflet' : 'svg';
       if (this.mode === 'leaflet') this._leafletDraw(); else this._svgDraw();
       Object.entries(this.markers).forEach(([id, m]) => this.marker(id, m.p, m.kind, m.icon, true));
+    }
+
+    /* Re-fit after the container becomes visible or resizes */
+    refresh() {
+      if (!this.mode) return;
+      if (this.mode === 'leaflet' && this.map) { this.map.invalidateSize(); this._fit(); }
+      else if (this.mode === 'svg') { this._svgDraw(); Object.entries(this.markers).forEach(([id, m]) => this.marker(id, m.p, m.kind, m.icon, true)); }
+    }
+
+    _fit() {
+      if (!this.map || !this.el.clientWidth) return;
+      if (this.fitPts.length === 1) this.map.setView([this.fitPts[0].lat, this.fitPts[0].lng], 16);
+      else this.map.fitBounds(L.latLngBounds(this.fitPts.map(p => [p.lat, p.lng])), { padding: [28, 28], maxZoom: 16 });
+    }
+
+    /* "Show my location" – live GPS dot (+ accuracy circle online) */
+    _addLocateButton() {
+      if (!navigator.geolocation) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'map-locate';
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', typeof t === 'function' ? t('showMyLocation') : 'Show my location');
+      b.innerHTML = '<svg><use href="#i-gps"/></svg>';
+      b.addEventListener('click', () => this.locating ? this.stopLocate() : this.startLocate());
+      this.el.appendChild(b);
+      this.locBtn = b;
+    }
+
+    startLocate() {
+      this.locating = true;
+      this.locBtn.setAttribute('aria-pressed', 'true');
+      this.locBtn.classList.add('on');
+      let first = true;
+      this.watch = navigator.geolocation.watchPosition(pos => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+        this.marker('me', p, 'me', 'i-user');
+        if (this.mode === 'leaflet' && this.map) {
+          if (!this.accCircle) this.accCircle = L.circle([p.lat, p.lng], { radius: p.accuracy, color: '#2563EB', weight: 1, fillOpacity: .12 }).addTo(this.mgroup);
+          else { this.accCircle.setLatLng([p.lat, p.lng]); this.accCircle.setRadius(p.accuracy); }
+          if (first) this.map.setView([p.lat, p.lng], Math.max(this.map.getZoom(), 16));
+        } else if (first) {
+          // offline map: include me in the view
+          this.fitPts = this.fitPts.concat([p]); this._svgDraw();
+          Object.entries(this.markers).forEach(([id, m]) => this.marker(id, m.p, m.kind, m.icon, true));
+        }
+        first = false;
+        window.dispatchEvent(new CustomEvent('goall:mypos', { detail: p }));
+      }, () => {
+        this.stopLocate();
+        window.dispatchEvent(new CustomEvent('goall:mypos-error'));
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+      clearTimeout(this.locTimer);
+      this.locTimer = setTimeout(() => this.stopLocate(), 15 * 60000); // save battery
+    }
+
+    stopLocate() {
+      if (this.watch != null) navigator.geolocation.clearWatch(this.watch);
+      this.watch = null; this.locating = false;
+      if (this.locBtn) { this.locBtn.setAttribute('aria-pressed', 'false'); this.locBtn.classList.remove('on'); }
+      if (this.accCircle) { this.accCircle.remove(); this.accCircle = null; }
     }
 
     /* ---------- Leaflet (online) ---------- */
@@ -81,13 +153,8 @@ const MapView = (function () {
           if (l.label) c.bindTooltip(l.label, { permanent: !!l.big, direction: 'right', className: 'map-tip' });
         }
       });
-      const fit = () => {
-        this.map.invalidateSize();
-        const b = L.latLngBounds(this.fitPts.map(p => [p.lat, p.lng]));
-        if (this.fitPts.length === 1) this.map.setView([this.fitPts[0].lat, this.fitPts[0].lng], 15);
-        else this.map.fitBounds(b, { padding: [24, 24], maxZoom: 15 });
-      };
-      fit(); setTimeout(fit, 80);
+      const fit = () => { if (!this.map) return; this.map.invalidateSize(); this._fit(); };
+      fit(); setTimeout(fit, 80); setTimeout(fit, 400);
     }
 
     /* ---------- SVG (offline) ---------- */
