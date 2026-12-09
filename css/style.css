@@ -152,7 +152,7 @@ h1, h2, h3, p { margin: 0; }
 .btn-light { background: #fff; color: var(--primary); }
 .btn-ghost { background: var(--primary-50); color: var(--primary); border: 1.5px solid var(--primary-200); }
 .btn-danger { background: var(--danger-bg); color: var(--danger); }
-html.high-contrast .btn-primary { background: #3b0a99; box-shadow: none; }
+html.high-contrast .btn-primary { background: #0B1B4D; box-shadow: none; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--ink);
 }
